@@ -2,6 +2,6 @@
 
 public class StartEventArgs(int x, int y) : EventArgs
 {
-    public required int X { get; init; } = x;
-    public required int Y { get; init; } = y;
+    public int X { get; } = x;
+    public int Y { get; } = y;
 }

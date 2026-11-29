@@ -62,5 +62,14 @@
         public static bool operator !=(Direction left, Direction right) =>
             !left.Equals(right);
         #endregion
+
+        public override string ToString() => this switch
+        {
+            _ when this == North => "^",
+            _ when this == East => ">",
+            _ when this == South => "v",
+            _ when this == West => "<",
+            _ => throw new InvalidOperationException("Unknown direction")
+        };
     }
 }

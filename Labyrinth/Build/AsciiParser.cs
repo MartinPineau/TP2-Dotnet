@@ -48,7 +48,7 @@ namespace Labyrinth.Build
         
         private Room NewStartPos(int x, int y)
         {
-            OnStartPositionFound(this, new StartEventArgs(x,y) {X = x, Y = y});
+            OnStartPositionFound(this, new StartEventArgs(x,y));
             return new Room();
         }
     }
