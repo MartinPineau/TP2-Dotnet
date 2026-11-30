@@ -3,12 +3,12 @@ using Labyrinth.Crawl;
 
 var labyrinth = new Labyrinth.Labyrinth(new AsciiParser("""
                                                           +--+--------+
-                                                          |  /        |
+                                                          |           |
                                                           |  +--+--+  |
                                                           |     |k    |
                                                           +--+  |  +--+
                                                              |   x    |
-                                                          +  +------- |
+                                                          +  +-------/|
                                                           |           |
                                                           +-----------+
                                                           """));
@@ -26,7 +26,7 @@ explorer.PositionChanged += (sender, eventArgs) =>
     var formerY = eventArgs.Y - eventArgs.Direction.DeltaY;
 
     Console.SetCursorPosition(formerX, formerY);
-    Console.Write(" ");
+    Console.Write(labyrinth.TileCharAt(formerX, formerY));
     Console.SetCursorPosition(eventArgs.X, eventArgs.Y);
     Console.Write(eventArgs.Direction);
     //Thread.Sleep(50);

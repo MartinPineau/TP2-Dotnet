@@ -54,18 +54,24 @@ namespace Labyrinth
             {
                 for (int x = 0; x < tiles.GetLength(0); x++)
                 {
-                    res.Append(tiles[x, y] switch
-                    {
-                        Room => ' ',
-                        Wall => '#',
-                        Door => '/',
-                        _ => throw new NotSupportedException("Unknown tile type")
-                    });
+                    res.Append(ToChar(tiles[x, y]));
                 }
                 res.AppendLine();
             }
             return res.ToString();
         }
+
+        public char TileCharAt(int x, int y) => ToChar(_tiles[x, y]);
+
+        private static char ToChar(Tile tile) => tile switch
+        {
+            Room room when room.Pass().HasItem => 'k',
+            Room => ' ',
+            Wall => '#',
+            Door { IsOpened: true } => 'O',
+            Door => '/',
+            _ => throw new NotSupportedException("Unknown tile type")
+        };
 
         public ICrawler NewCrawler()
         {

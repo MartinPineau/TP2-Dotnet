@@ -1,10 +1,12 @@
-﻿using Labyrinth.Tiles;
+﻿using Labyrinth.Items;
+using Labyrinth.Tiles;
 
 namespace Labyrinth.Crawl;
 
 public class Explorer(ICrawler crawler, Random? random = null)
 {
     private readonly Random _random = random ?? Random.Shared;
+    private readonly MyInventory _playerIventory = new();
     
     public event EventHandler<CrawlingEventArgs>? PositionChanged;
     protected virtual void OnPositionChanged(object? sender, CrawlingEventArgs e)
@@ -27,8 +29,19 @@ public class Explorer(ICrawler crawler, Random? random = null)
             switch (_random.Next(3))
             {
                 case (int)Move.Walk:
+                    if (crawler.FacingTile is Door { IsLocked: true } door && _playerIventory.HasItem)
+                    {
+                        door.Open(_playerIventory);
+                    }
+                    
                     if (!crawler.FacingTile.IsTraversable) break;
-                    crawler.Walk();
+                    
+                    var reachedTile = crawler.FacingTile;
+                    var inventory = crawler.Walk();
+                    
+                    if (reachedTile is Room && inventory.HasItem && !_playerIventory.HasItem) 
+                        _playerIventory.MoveItemFrom(inventory);
+                    
                     OnPositionChanged(this, new CrawlingEventArgs(crawler.X,crawler.Y, (Direction)crawler.Direction.Clone()));
                     break;
                 case (int)Move.TurnLeft :

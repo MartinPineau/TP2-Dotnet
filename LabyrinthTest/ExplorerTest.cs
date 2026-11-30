@@ -320,6 +320,33 @@ public class ExplorerTest
     }
 
     [Test]
+    public void GetOutLeavesTheDoorOpenedAfterPassingThroughIt()
+    {
+        var crawler = NewCrawler("""
+            +-+
+            | |
+            |/|
+            |k|
+            |x|
+            +-+
+            """);
+        var explorer = new Explorer(crawler, new FakeRandom(
+            Move.Walk,      // (1,3): picks up the key
+            Move.Walk,                  // opens door (1,2) and passes through it
+            Move.Walk,                  // (1,1)
+            Move.TurnLeft,              // west
+            Move.TurnLeft));            // south: facing the door again
+
+        explorer.GetOut(5);
+
+        using var all = Assert.EnterMultipleScope();
+        Assert.That(crawler.X, Is.EqualTo(1));
+        Assert.That(crawler.Y, Is.EqualTo(1));
+        Assert.That(crawler.FacingTile, Is.TypeOf<Door>());
+        Assert.That(((Door)crawler.FacingTile).IsOpened, Is.True);
+    }
+
+    [Test]
     public void GetOutDoesNotThrowWhenWalkingOnAKeyWithAKeyAlreadyInHand()
     {
         var crawler = NewCrawler("""
