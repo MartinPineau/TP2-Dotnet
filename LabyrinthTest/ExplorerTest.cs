@@ -1,5 +1,6 @@
 using Labyrinth.Build;
 using Labyrinth.Crawl;
+using Labyrinth.Tiles;
 
 namespace LabyrinthTest.Crawl;
 
@@ -216,5 +217,130 @@ public class ExplorerTest
         Assert.That(crawler.Direction, Is.EqualTo(Direction.West));
         Assert.That(events.Positions, Is.Empty);
         Assert.That(events.Directions, Is.EqualTo(new[] { (0, 1, Direction.West) }));
+    }
+
+    [Test]
+    public void GetOutPicksUpAKeyAndOpensTheDoorWithIt()
+    {
+        var crawler = NewCrawler("""
+            +/+
+            | |
+            |k|
+            |x|
+            +-+
+            """);
+        var explorer = new Explorer(crawler, new FakeRandom(Move.Walk, Move.Walk, Move.Walk));
+        var events = new EventRecorder(explorer);
+
+        var result = explorer.GetOut(3);
+
+        using var all = Assert.EnterMultipleScope();
+        Assert.That(result, Is.True);
+        Assert.That(crawler.X, Is.EqualTo(1));
+        Assert.That(crawler.Y, Is.EqualTo(0));
+        Assert.That(events.Positions, Is.EqualTo(new[]
+        {
+            (1, 2, Direction.North),
+            (1, 1, Direction.North),
+            (1, 0, Direction.North)
+        }));
+        Assert.That(events.Directions, Is.Empty);
+    }
+
+    [Test]
+    public void GetOutDoesNotPassALockedDoorWithoutAKey()
+    {
+        var crawler = NewCrawler("""
+            +/+
+            |x|
+            |k|
+            +-+
+            """);
+        var explorer = new Explorer(crawler, new FakeRandom(Move.Walk, Move.Walk));
+        var events = new EventRecorder(explorer);
+
+        var result = false;
+        Assert.DoesNotThrow(() => result = explorer.GetOut(2));
+
+        using var all = Assert.EnterMultipleScope();
+        Assert.That(result, Is.False);
+        Assert.That(crawler.X, Is.EqualTo(1));
+        Assert.That(crawler.Y, Is.EqualTo(1));
+        Assert.That(crawler.FacingTile, Is.TypeOf<Door>());
+        Assert.That(((Door)crawler.FacingTile).IsLocked, Is.True);
+        Assert.That(events.Positions, Is.Empty);
+    }
+
+    [Test]
+    public void GetOutKeepsAWrongKeyAndOpensTheMatchingDoorLater()
+    {
+        // keys are matched to doors by the parser: (1,1) opens (3,3), (3,1) opens (1,3)
+        var crawler = NewCrawler("""
+            +---+
+            |k k|
+            | x |
+            +/-/+
+            """);
+        var explorer = new Explorer(crawler, new FakeRandom(
+            Move.Walk,      // (2,1)
+            Move.TurnLeft,              // west
+            Move.Walk,                  // (1,1): picks up the key of door (3,3)
+            Move.TurnLeft,              // south
+            Move.Walk,                  // (1,2)
+            Move.Walk,                  // door (1,3) does not open with this key: stays at (1,2)
+            Move.TurnLeft,              // east
+            Move.Walk,                  // (2,2)
+            Move.Walk,                  // (3,2)
+            Move.TurnRight,             // south
+            Move.Walk));                // opens door (3,3) and passes through it
+        var events = new EventRecorder(explorer);
+
+        var result = explorer.GetOut(11);
+
+        using var all = Assert.EnterMultipleScope();
+        Assert.That(result, Is.True);
+        Assert.That(crawler.X, Is.EqualTo(3));
+        Assert.That(crawler.Y, Is.EqualTo(3));
+        Assert.That(events.Positions, Is.EqualTo(new[]
+        {
+            (2, 1, Direction.North),
+            (1, 1, Direction.West),
+            (1, 2, Direction.South),
+            (2, 2, Direction.East),
+            (3, 2, Direction.East),
+            (3, 3, Direction.South)
+        }));
+        Assert.That(events.Directions, Is.EqualTo(new[]
+        {
+            (2, 1, Direction.West),
+            (1, 1, Direction.South),
+            (1, 2, Direction.East),
+            (3, 2, Direction.South)
+        }));
+    }
+
+    [Test]
+    public void GetOutDoesNotThrowWhenWalkingOnAKeyWithAKeyAlreadyInHand()
+    {
+        var crawler = NewCrawler("""
+            +/+
+            |k|
+            |k|
+            |x|
+            +/+
+            """);
+        var explorer = new Explorer(crawler, new FakeRandom(Move.Walk, Move.Walk));
+        var events = new EventRecorder(explorer);
+
+        Assert.DoesNotThrow(() => explorer.GetOut(2));
+
+        using var all = Assert.EnterMultipleScope();
+        Assert.That(crawler.X, Is.EqualTo(1));
+        Assert.That(crawler.Y, Is.EqualTo(1));
+        Assert.That(events.Positions, Is.EqualTo(new[]
+        {
+            (1, 2, Direction.North),
+            (1, 1, Direction.North)
+        }));
     }
 }
