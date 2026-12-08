@@ -12,7 +12,7 @@ namespace Labyrinth
         /// </summary>
         /// <param name="builder">Builder used to create the labyrinth.</param>
         /// <exception cref="ArgumentException">Thrown when string argument reveals inconsistent map sizes or characters with no starting position.</exception>
-        /// <exception cref="NotSupportedException">Thrown for multiple doors (resp. key locations) before key locations (resp. doors).</exception>
+        /// <exception cref="InvalidOperationException">Thrown when the ASCII builder finds unmatched doors or key locations.</exception>
         public Labyrinth(IBuilder builder)
         {
             _startPosition = IBuilder.InvalidPosition;
@@ -65,7 +65,7 @@ namespace Labyrinth
 
         private static char ToChar(Tile tile) => tile switch
         {
-            Room room when room.Pass().HasItem => 'k',
+            Room room when room.Pass().HasItems => 'k',
             Room => ' ',
             Wall => '#',
             Door { IsOpened: true } => 'O',

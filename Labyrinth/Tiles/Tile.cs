@@ -13,7 +13,7 @@ namespace Labyrinth.Tiles
         public abstract bool IsTraversable { get; }
 
         /// <summary>
-        /// Actually pass through the tile. 
+        /// Gets the inventory of collectable items when passing through the tile.
         /// </summary>
         /// <exception cref="InvalidOperationException">The tile is not traversable.</exception>
         /// <see cref="IsTraversable"/>
@@ -23,9 +23,9 @@ namespace Labyrinth.Tiles
             {
                 throw new InvalidOperationException("Cannot pass through a non-traversable tile.");
             }
-            return LocalInventory;
+            return _inventory;
         }
 
-        protected MyInventory LocalInventory { get; private init; } = new(item);
+        private readonly Inventory _inventory = new MyInventory(item);
     }
 }

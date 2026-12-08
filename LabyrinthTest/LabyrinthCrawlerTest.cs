@@ -207,8 +207,8 @@ public class LabyrinthCrawlerTest
         using var all = Assert.EnterMultipleScope();
         Assert.That(test.X, Is.EqualTo(1));
         Assert.That(test.Y, Is.EqualTo(1));
-        Assert.That(inventory.HasItem);
-        Assert.That(inventory.ItemType, Is.EqualTo(typeof(Key)));
+        Assert.That(inventory.HasItems);
+        Assert.That(inventory.ItemTypes.First(), Is.EqualTo(typeof(Key)));
     }
 
     [Test]
@@ -236,8 +236,8 @@ public class LabyrinthCrawlerTest
 
         Assert.That(opened, Is.False);
         Assert.That(door.IsLocked);
-        Assert.That(inventory.HasItem);
-        Assert.That(inventory.ItemType, Is.EqualTo(typeof(Key)));
+        Assert.That(inventory.HasItems);
+        Assert.That(inventory.ItemTypes.First(), Is.EqualTo(typeof(Key)));
     }
 
     [Test]
@@ -255,9 +255,10 @@ public class LabyrinthCrawlerTest
         var inventory = test.Walk();
 
         test.Direction.TurnRight();
-        ((Door)test.FacingTile).Open(inventory);
+        var door = (Door)test.FacingTile;
+        door.Open(inventory);
 
-        test.Walk();
+        var doorInventory = test.Walk();
 
         using var all = Assert.EnterMultipleScope();
 
@@ -265,6 +266,8 @@ public class LabyrinthCrawlerTest
         Assert.That(test.Y, Is.EqualTo(2));
         Assert.That(test.Direction, Is.EqualTo(Direction.South));
         Assert.That(test.FacingTile, Is.TypeOf<Outside>());
+        Assert.That(door.IsOpened, Is.True);
+        Assert.That(doorInventory.HasItems, Is.False);
     }
     #endregion
 }
