@@ -24,23 +24,20 @@ public class Explorer(ICrawler crawler, Random? random = null)
     {
         for (var i = 0; i < maxIteration; i++)
         {
-            if (crawler.FacingTile is Outside) return true;
+            var facingTile = crawler.FacingTile;
+            if (facingTile is Outside) return true;
             
             switch (_random.Next(3))
             {
                 case (int)Move.Walk:
-                    if (crawler.FacingTile is Door { IsLocked: true } door && _playerInventory.HasItems)
+                    if (facingTile is Door { IsLocked: true } door && _playerInventory.HasItems)
                     {
                         door.Open(_playerInventory);
                     }
                     
-                    if (!crawler.FacingTile.IsTraversable) break;
+                    if (!facingTile.IsTraversable) break;
                     
-                    var reachedTile = crawler.FacingTile;
-                    var inventory = crawler.Walk();
-                    
-                    if (reachedTile is Room && inventory.HasItems && !_playerInventory.HasItems)
-                        _playerInventory.MoveItemFrom(inventory);
+                    _playerInventory.MoveAllItemsFrom(crawler.Walk());
                     
                     OnPositionChanged(this, new CrawlingEventArgs(crawler.X,crawler.Y, (Direction)crawler.Direction.Clone()));
                     break;

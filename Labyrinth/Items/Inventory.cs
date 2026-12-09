@@ -57,15 +57,20 @@
         }
 
         /// <summary>
-        /// Exchanges the entire contents of this inventory and another inventory.
+        /// Appends all items from another inventory and empties the source.
         /// </summary>
-        /// <param name="other">The inventory to exchange contents with.</param>
-        public void SwapItems(Inventory other)
+        /// <param name="from">The inventory to take the items from.</param>
+        internal void MoveAllItemsFrom(Inventory from)
         {
-            ArgumentNullException.ThrowIfNull(other);
-            (_items, other._items) = (other._items, _items);
+            if (ReferenceEquals(this, from))
+            {
+                return;
+            }
+
+            _items.AddRange(from._items);
+            from._items.Clear();
         }
 
-        private List<ICollectable> _items = item is null ? [] : [item];
+        private readonly List<ICollectable> _items = item is null ? [] : [item];
     }
 }

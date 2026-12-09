@@ -23,10 +23,10 @@ namespace Labyrinth.Tiles
         public bool IsLocked => !_keyInventory.HasItems;
 
         /// <summary>
-        /// Tries to open the door with the first item in the provided inventory.
+        /// Tries to open the door with the matching key from the provided inventory.
         /// </summary>
-        /// <param name="keySource">Inventory containing the item to try.</param>
-        /// <returns>True if the first item is the matching key, false otherwise.</returns>
+        /// <param name="keySource">Inventory to search for the key.</param>
+        /// <returns>True if the matching key is found, false otherwise.</returns>
         /// <remarks>The matching key is removed from the source inventory and stays in the door.</remarks>
         /// <exception cref="InvalidOperationException">The door is already open or the source inventory is empty.</exception>
         public bool Open(Inventory keySource)
@@ -36,12 +36,21 @@ namespace Labyrinth.Tiles
                 throw new InvalidOperationException("Door is already unlocked.");
             }
             ArgumentNullException.ThrowIfNull(keySource);
-            if (keySource.Items.First() != _key)
+            if (!keySource.HasItems)
+            {
+                throw new InvalidOperationException("No item to take from the source inventory.");
+            }
+
+            var keyIndex = keySource.Items.Index()
+                .Where(entry => ReferenceEquals(entry.Item, _key))
+                .Select(entry => entry.Index)
+                .FirstOrDefault(-1);
+            if (keyIndex < 0)
             {
                 return false;
             }
 
-            _keyInventory.MoveItemFrom(keySource);
+            _keyInventory.MoveItemFrom(keySource, keyIndex);
             return true;
         }
 

@@ -347,27 +347,33 @@ public class ExplorerTest
     }
 
     [Test]
-    public void GetOutDoesNotThrowWhenWalkingOnAKeyWithAKeyAlreadyInHand()
+    public void GetOutCollectsEveryKeyInARoomAndOpensBothDoors()
     {
-        var crawler = NewCrawler("""
-            +/+
-            |k|
-            |k|
-            |x|
-            +/+
-            """);
-        var explorer = new Explorer(crawler, new FakeRandom(Move.Walk, Move.Walk));
+        var firstDoor = new Door();
+        var secondDoor = new Door();
+        var room = new Room();
+        var roomInventory = room.Pass();
+        secondDoor.LockAndTakeKey(roomInventory);
+        firstDoor.LockAndTakeKey(roomInventory);
+
+        Tile[] tiles = [secondDoor, firstDoor, room, new Room()];
+        var crawler = new LabyrinthCrawler(
+            0, tiles.Length - 1, Direction.North, (_, y) => y < 0 ? Outside.Singleton : tiles[y]);
+        var explorer = new Explorer(crawler, new FakeRandom(Move.Walk, Move.Walk, Move.Walk));
         var events = new EventRecorder(explorer);
 
-        Assert.DoesNotThrow(() => explorer.GetOut(2));
+        var result = explorer.GetOut(3);
 
         using var all = Assert.EnterMultipleScope();
-        Assert.That(crawler.X, Is.EqualTo(1));
-        Assert.That(crawler.Y, Is.EqualTo(1));
+        Assert.That(result, Is.True);
+        Assert.That(roomInventory.Items, Is.Empty);
+        Assert.That(firstDoor.IsOpened, Is.True);
+        Assert.That(secondDoor.IsOpened, Is.True);
         Assert.That(events.Positions, Is.EqualTo(new[]
         {
-            (1, 2, Direction.North),
-            (1, 1, Direction.North)
+            (0, 2, Direction.North),
+            (0, 1, Direction.North),
+            (0, 0, Direction.North)
         }));
     }
 }
